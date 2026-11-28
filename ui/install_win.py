@@ -330,9 +330,16 @@ class InstallWin(QWidget):
         ]
         if not a_formatear:
             return True
-        texto = self.tr(
-            "Se van a FORMATEAR las siguientes particiones y se perderán sus datos:"
-        ) + "\n\n" + "\n".join(a_formatear)
+        if config.get("AUTOPART_DISK"):
+            texto = self.tr(
+                "Se BORRARÁ TODO el contenido del disco {disk} y se creará "
+                "el particionado automático:"
+            ).format(disk=config["AUTOPART_DISK"])
+        else:
+            texto = self.tr(
+                "Se van a FORMATEAR las siguientes particiones y se perderán sus datos:"
+            )
+        texto += "\n\n" + "\n".join(a_formatear)
         if config.get("LUKS") == "1":
             texto += "\n\n" + self.tr("La partición raíz se cifrará con LUKS2.")
         texto += "\n\n" + self.tr("¿Continuar con la instalación?")

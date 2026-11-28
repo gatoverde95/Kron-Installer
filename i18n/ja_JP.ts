@@ -280,6 +280,42 @@ Deseas continuar?</source>
         <source>Swap: espacio de intercambio usado cuando falta memoria RAM.</source>
         <translation>Swap：RAMが不足したときに使用する交換領域です。</translation>
     </message>
+    <message>
+        <source>Instalación rápida</source>
+        <translation>クイックインストール</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>手動</translation>
+    </message>
+    <message>
+        <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
+        <translation>ディスクを選択すると、CuerdOS がパーティション（EFI とルート）を自動で作成します。必要に応じて LUKS でシステムを暗号化できます。</translation>
+    </message>
+    <message>
+        <source>Disco donde instalar:</source>
+        <translation>インストール先のディスク:</translation>
+    </message>
+    <message>
+        <source>(en uso)</source>
+        <translation>（使用中）</translation>
+    </message>
+    <message>
+        <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
+        <translation>警告: {disk} の内容はすべて消去されます。インストールを開始するまで何も変更されません。</translation>
+    </message>
+    <message>
+        <source>No se ha detectado ningún disco libre donde instalar.</source>
+        <translation>インストール可能な空きディスクが見つかりません。</translation>
+    </message>
+    <message>
+        <source>Resto del disco</source>
+        <translation>ディスクの残り</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>サイズ</translation>
+    </message>
 </context>
 <context>
     <name>InstallWin</name>
@@ -406,6 +442,10 @@ Deseas continuar?</source>
         <location filename="../ui/install_win.py" line="289"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>CuerdOSのインストール先</translation>
+    </message>
+    <message>
+        <source>Se BORRARÁ TODO el contenido del disco {disk} y se creará el particionado automático:</source>
+        <translation>ディスク {disk} の内容はすべて消去され、自動パーティションが作成されます:</translation>
     </message>
 </context>
 <context>
@@ -990,6 +1030,13 @@ Instalador en modo online.</source>
 Instalador en modo offline.</source>
         <translation>インターネット接続が検出されませんでした。
 インストーラーはオフラインモードです。</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerConfigCollector</name>
+    <message>
+        <source>Selecciona el disco donde instalar.</source>
+        <translation>インストール先のディスクを選択してください。</translation>
     </message>
 </context>
 </TS>

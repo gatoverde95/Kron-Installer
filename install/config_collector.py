@@ -158,6 +158,27 @@ class InstallerConfigCollector(QObject):
                 raw_parts["swap"] = None
             else:
                 data["LUKSPASSWORD"] = ""
+            # --- Instalación rápida: el disco se particiona solo (EFI + raíz) ---
+            # El particionado real lo hace el hilo de instalación, DESPUÉS de la
+            # confirmación; aquí solo se calculan los nombres que tendrán.
+            if pag_discos.is_quick():
+                disk = pag_discos.quick_disk()
+                if not disk:
+                    QMessageBox.warning(
+                        self.parent, self.tr("Error"),
+                        self.tr("Selecciona el disco donde instalar."),
+                    )
+                    return None
+                data["PARTITIONS"] = [
+                    {"dev": SystemDetector.partition_path(disk, 2), "point": "/",
+                     "fs": pag_discos.quick_fs(), "format": "1"},
+                    {"dev": SystemDetector.partition_path(disk, 1), "point": "/boot/efi",
+                     "fs": "vfat", "format": "1"},
+                ]
+                data["AUTOPART_DISK"] = disk
+                data["BOOTLOADER"] = disk
+                return data
+
             partitions = []
             filesys = pag_discos.filesys_combo.currentText().lower()
 

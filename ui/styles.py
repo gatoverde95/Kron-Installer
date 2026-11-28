@@ -336,6 +336,33 @@ def global_stylesheet(assets_dir=None):
         border: 1px solid #2a312d;
     }
 
+    /* Selector de modo de instalación (rápida / manual) */
+    QPushButton#modeButton {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 8px;
+        padding: 10px 16px;
+        color: #d7efe0;
+        font-weight: 500;
+        min-height: 20px;
+    }
+
+    QPushButton#modeButton:hover {
+        border: 1px solid #6fa67a;
+    }
+
+    QPushButton#modeButton:checked {
+        background-color: #6fa67a;
+        border: 1px solid #6fa67a;
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    QLabel#warnLabel {
+        color: #e0b862;
+        background-color: transparent;
+    }
+
     /* Boton Autoparticionado (estilo warning/destacado) */
     QPushButton#warnButton {
         background-color: #6fa67a;

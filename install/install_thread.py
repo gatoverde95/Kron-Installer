@@ -46,6 +46,14 @@ class InstallWorker(QThread):
         "FINISH": 7, "DONE": 7,
     }
 
+    # $1 auto_partition.sh · $2 backend_install.sh · $3 disco
+    _QUICK_CHAIN = (
+        'set -eo pipefail; '
+        'echo "Particionando $3..."; '
+        'bash "$1" "$3" 2>&1 | tee -a /tmp/installation.log; '
+        'exec bash "$2"'
+    )
+
     def __init__(self, config_data, demo=False):
         super().__init__()
         self.config_data = config_data
@@ -135,6 +143,9 @@ class InstallWorker(QThread):
 
     def _run_demo(self):
         self.log_update.emit("[DEMO] Modo demo activo: no se realizarán cambios reales.")
+        if self.config_data.get("AUTOPART_DISK"):
+            self.log_update.emit(
+                f"[DEMO] Particionado automático simulado en {self.config_data['AUTOPART_DISK']}")
 
         steps = [
             ("INIT", 0.4, None),
@@ -183,7 +194,7 @@ class InstallWorker(QThread):
             with os.fdopen(fd, "w") as f:
                 # Escribir opciones simples
                 for key, value in self.config_data.items():
-                    if key != "PARTITIONS": # Las particiones se tratan especial
+                    if key not in ("PARTITIONS", "AUTOPART_DISK"):  # PARTITIONS se trata especial
                         f.write(f"{key} {value}\n")
 
                 # Escribir particiones con el formato exacto del backend:
@@ -212,6 +223,13 @@ class InstallWorker(QThread):
 
         # 2. Ejecutar Backend
         cmd = ["pkexec", "bash", self.backend_script]
+        auto_disk = self.config_data.get("AUTOPART_DISK")
+        if auto_disk:
+            # Instalación rápida: particionar el disco y lanzar el backend con
+            # UNA sola autenticación. Si el particionado falla, no se instala nada.
+            part_script = os.path.join(os.path.dirname(self.backend_script), "auto_partition.sh")
+            cmd = ["pkexec", "bash", "-c", self._QUICK_CHAIN,
+                   "kron", part_script, self.backend_script, auto_disk]
 
         try:
             # Popen permite leer stdout línea por línea en tiempo real

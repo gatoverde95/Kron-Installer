@@ -77,6 +77,12 @@ class SystemDetector:
             return 0
 
     @staticmethod
+    def partition_path(disk, number):
+        """Ruta de la partición N de un disco: /dev/sda -> /dev/sda1,
+        /dev/nvme0n1 -> /dev/nvme0n1p1 (si el disco acaba en dígito, lleva 'p')."""
+        return f"{disk}{'p' if disk[-1:].isdigit() else ''}{number}"
+
+    @staticmethod
     def disk_of_partition(dev):
         """Devuelve el disco al que pertenece una partición (/dev/sda2 -> /dev/sda).
 
@@ -148,8 +154,13 @@ class SystemDetector:
             if os.path.isdir(region_path) and region not in ignore:
                 cities = []
                 for city in os.listdir(region_path):
-                    if os.path.isfile(os.path.join(region_path, city)):
+                    city_path = os.path.join(region_path, city)
+                    if os.path.isfile(city_path):
                         cities.append(city)
+                    elif os.path.isdir(city_path):
+                        # Zonas anidadas: America/Argentina/Buenos_Aires, etc.
+                        cities.extend(f"{city}/{sub}" for sub in os.listdir(city_path)
+                                      if os.path.isfile(os.path.join(city_path, sub)))
                 if cities:
                     zones[region] = sorted(cities)
         return zones

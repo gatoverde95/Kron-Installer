@@ -280,6 +280,42 @@ Deseja continuar?</translation>
         <source>Swap: espacio de intercambio usado cuando falta memoria RAM.</source>
         <translation>Swap: espaço de troca usado quando falta memória RAM.</translation>
     </message>
+    <message>
+        <source>Instalación rápida</source>
+        <translation>Instalação rápida</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
+        <translation>Escolha o disco e o CuerdOS criará automaticamente as partições (EFI e raiz). Opcionalmente, você pode criptografar o sistema com LUKS.</translation>
+    </message>
+    <message>
+        <source>Disco donde instalar:</source>
+        <translation>Disco para instalar:</translation>
+    </message>
+    <message>
+        <source>(en uso)</source>
+        <translation>(em uso)</translation>
+    </message>
+    <message>
+        <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
+        <translation>ATENÇÃO: TODO o conteúdo de {disk} será apagado. Nada é alterado até você iniciar a instalação.</translation>
+    </message>
+    <message>
+        <source>No se ha detectado ningún disco libre donde instalar.</source>
+        <translation>Nenhum disco livre foi detectado para instalar.</translation>
+    </message>
+    <message>
+        <source>Resto del disco</source>
+        <translation>Restante do disco</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Tamanho</translation>
+    </message>
 </context>
 <context>
     <name>InstallWin</name>
@@ -406,6 +442,10 @@ Deseja continuar?</translation>
         <location filename="../ui/install_win.py" line="289"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>Onde instalar o CuerdOS</translation>
+    </message>
+    <message>
+        <source>Se BORRARÁ TODO el contenido del disco {disk} y se creará el particionado automático:</source>
+        <translation>TODO o conteúdo do disco {disk} será APAGADO e o particionamento automático será criado:</translation>
     </message>
 </context>
 <context>
@@ -990,6 +1030,13 @@ Instalador no modo online.</translation>
 Instalador en modo offline.</source>
         <translation>Nenhuma conexão com a internet detectada.
 Instalador no modo offline.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerConfigCollector</name>
+    <message>
+        <source>Selecciona el disco donde instalar.</source>
+        <translation>Selecione o disco onde instalar.</translation>
     </message>
 </context>
 </TS>

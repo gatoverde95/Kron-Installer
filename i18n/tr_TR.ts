@@ -280,6 +280,42 @@ Devam etmek istiyor musunuz?</translation>
         <source>Swap: espacio de intercambio usado cuando falta memoria RAM.</source>
         <translation>Swap: RAM yetersiz olduğunda kullanılan takas alanıdır.</translation>
     </message>
+    <message>
+        <source>Instalación rápida</source>
+        <translation>Hızlı kurulum</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Elle</translation>
+    </message>
+    <message>
+        <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
+        <translation>Diski seçin; CuerdOS bölümleri (EFI ve kök) otomatik olarak oluşturur. İsterseniz sistemi LUKS ile şifreleyebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Disco donde instalar:</source>
+        <translation>Kurulacak disk:</translation>
+    </message>
+    <message>
+        <source>(en uso)</source>
+        <translation>(kullanımda)</translation>
+    </message>
+    <message>
+        <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
+        <translation>DİKKAT: {disk} üzerindeki TÜM içerik silinecek. Kurulumu başlatana kadar hiçbir şey değiştirilmeyecek.</translation>
+    </message>
+    <message>
+        <source>No se ha detectado ningún disco libre donde instalar.</source>
+        <translation>Kurulum için boş bir disk algılanamadı.</translation>
+    </message>
+    <message>
+        <source>Resto del disco</source>
+        <translation>Diskin geri kalanı</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Boyut</translation>
+    </message>
 </context>
 <context>
     <name>InstallWin</name>
@@ -406,6 +442,10 @@ Devam etmek istiyor musunuz?</translation>
         <location filename="../ui/install_win.py" line="289"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>CuerdOS nereye kurulmalı</translation>
+    </message>
+    <message>
+        <source>Se BORRARÁ TODO el contenido del disco {disk} y se creará el particionado automático:</source>
+        <translation>{disk} diskindeki TÜM içerik SİLİNECEK ve otomatik bölümleme oluşturulacak:</translation>
     </message>
 </context>
 <context>
@@ -990,6 +1030,13 @@ Kurulum çevrimiçi modda.</translation>
 Instalador en modo offline.</source>
         <translation>İnternet bağlantısı algılanmadı.
 Kurulum çevrimdışı modda.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerConfigCollector</name>
+    <message>
+        <source>Selecciona el disco donde instalar.</source>
+        <translation>Kurulacak diski seçin.</translation>
     </message>
 </context>
 </TS>

@@ -280,6 +280,42 @@ Deseas continuar?</source>
         <source>Swap: espacio de intercambio usado cuando falta memoria RAM.</source>
         <translation>Swap: область подкачки при нехватке оперативной памяти.</translation>
     </message>
+    <message>
+        <source>Instalación rápida</source>
+        <translation>Быстрая установка</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Вручную</translation>
+    </message>
+    <message>
+        <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
+        <translation>Выберите диск, и CuerdOS автоматически создаст разделы (EFI и корневой). При желании систему можно зашифровать с помощью LUKS.</translation>
+    </message>
+    <message>
+        <source>Disco donde instalar:</source>
+        <translation>Диск для установки:</translation>
+    </message>
+    <message>
+        <source>(en uso)</source>
+        <translation>(используется)</translation>
+    </message>
+    <message>
+        <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
+        <translation>ВНИМАНИЕ: ВСЁ содержимое {disk} будет удалено. Ничего не изменится, пока вы не начнёте установку.</translation>
+    </message>
+    <message>
+        <source>No se ha detectado ningún disco libre donde instalar.</source>
+        <translation>Не найдено свободных дисков для установки.</translation>
+    </message>
+    <message>
+        <source>Resto del disco</source>
+        <translation>Остальная часть диска</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>Размер</translation>
+    </message>
 </context>
 <context>
     <name>InstallWin</name>
@@ -406,6 +442,10 @@ Deseas continuar?</source>
         <location filename="../ui/install_win.py" line="289"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>Куда установить CuerdOS</translation>
+    </message>
+    <message>
+        <source>Se BORRARÁ TODO el contenido del disco {disk} y se creará el particionado automático:</source>
+        <translation>ВСЁ содержимое диска {disk} будет УДАЛЕНО, и будет создана автоматическая разметка:</translation>
     </message>
 </context>
 <context>
@@ -990,6 +1030,13 @@ Instalador en modo online.</source>
 Instalador en modo offline.</source>
         <translation>Интернет-соединение не обнаружено.
 Установщик в офлайн-режиме.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerConfigCollector</name>
+    <message>
+        <source>Selecciona el disco donde instalar.</source>
+        <translation>Выберите диск для установки.</translation>
     </message>
 </context>
 </TS>

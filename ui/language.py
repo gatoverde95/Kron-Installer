@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from utils.utils_locales import LanguageName, KeymapName
 from ui.title_widget import make_page_title
+from ui.worldmap import WorldMap, load_zone_tab
 
 
 def locale_display_name(locale):
@@ -45,6 +46,11 @@ class LanguagePage(QWidget):
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(24, 20, 24, 20)
         card_layout.setSpacing(16)
+
+        # Mapamundi: clic en un país → zona horaria más cercana al clic
+        zones, country_names = load_zone_tab()
+        self.world_map = WorldMap(country_names)
+        card_layout.addWidget(self.world_map, 1)
 
         self.form_layout = QFormLayout()
         self.form_layout.setVerticalSpacing(14)
@@ -100,7 +106,43 @@ class LanguagePage(QWidget):
 
         card_layout.addLayout(self.form_layout)
 
+        self._init_map(zones, sys_data)
+
         main_layout.addWidget(card, 1)
+
+    def _init_map(self, zones, sys_data):
+        # Solo se usan las zonas que el instalador ofrece en los combos.
+        self._pos, self._by_iso = {}, {}
+        available = (sys_data or {}).get("timezones", {})
+        for tz, (iso, lon, lat) in zones.items():
+            region, _, city = tz.partition("/")
+            if city in available.get(region, ()):
+                self._pos[f"{region}/{city}"] = (iso, lon, lat)
+                self._by_iso.setdefault(iso, []).append((region, city, lon, lat))
+        if not self._pos:
+            self.world_map.hide()
+            return
+        self.world_map.picked.connect(self._on_map_picked)
+        self.region_combo.currentIndexChanged.connect(self._sync_map)
+        self.ciudad_combo.currentIndexChanged.connect(self._sync_map)
+        self._sync_map()
+
+    def _on_map_picked(self, iso, lon, lat):
+        best = min(self._by_iso.get(iso, []), default=None,
+                   key=lambda z: (z[2] - lon) ** 2 + (z[3] - lat) ** 2)
+        if best is None:
+            return
+        region, city = best[0], best[1]
+        self.region_combo.setCurrentIndex(max(0, self.region_combo.findData(region)))
+        self.ciudad_combo.setCurrentIndex(max(0, self.ciudad_combo.findText(city)))
+
+    def _sync_map(self, *_):
+        city = self.ciudad_combo.currentText()
+        info = self._pos.get(f"{self.region_combo.currentData()}/{city}")
+        if info:
+            self.world_map.set_selection(*info, city.replace("_", " "))
+        else:
+            self.world_map.set_selection()
 
     def _region_display_name(self, region):
         # Zonas horarias pasadas por tr para traducir

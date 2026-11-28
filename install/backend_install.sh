@@ -342,6 +342,84 @@ set_locale() {
     chroot "$TARGETDIR" xbps-reconfigure -f glibc-locales
 }
 
+# KDE Plasma toma el idioma de la sesión de ~/.config/plasma-localerc, no de
+# /etc/locale.conf. Se deja en /etc/skel (igual que kxkbrc) para que el usuario
+# creado después lo reciba, y apply_plasma_language_to_user() cubre el caso en
+# que /home ya existía (useradd -m NO copia skel a un home existente).
+# En LANGUAGE va primero el idioma exacto (es_ES, pt_BR, ca_ES@valencia...) y
+# luego el genérico (es, pt, ca@valencia).
+# Rellena PLASMA_LOCALE y PLASMA_LANGUAGE; devuelve 1 si no hay nada que configurar.
+compute_plasma_language() {
+    PLASMA_LOCALE="$(get_option LOCALE)"
+    PLASMA_LANGUAGE=""
+    case "$PLASMA_LOCALE" in ""|C|C.*|POSIX) return 1 ;; esac
+    if [[ ! "$PLASMA_LOCALE" =~ ^[A-Za-z]{2,3}(_[A-Za-z0-9]+)?(\.[A-Za-z0-9-]+)?(@[A-Za-z0-9]+)?$ ]]; then
+        echo "WARNING: unexpected locale '$PLASMA_LOCALE'; Plasma language not configured" >&2
+        return 1
+    fi
+    local base="${PLASMA_LOCALE%%[.@]*}" mod=""
+    [[ "$PLASMA_LOCALE" == *@* ]] && mod="@${PLASMA_LOCALE##*@}"
+    PLASMA_LANGUAGE="${base}${mod}"
+    [ "${base%%_*}${mod}" != "$PLASMA_LANGUAGE" ] && PLASMA_LANGUAGE="${PLASMA_LANGUAGE}:${base%%_*}${mod}"
+    return 0
+}
+
+# Escribe un plasma-localerc nuevo en $1
+write_plasma_localerc() {
+    cat > "$1" <<EOF
+[Formats]
+LANG=$PLASMA_LOCALE
+
+[Translations]
+LANGUAGE=$PLASMA_LANGUAGE
+EOF
+}
+
+# Pone key=value dentro de [section] del ini $1, conservando el resto de claves
+ini_set_key() {
+    local file="$1" section="$2" key="$3" value="$4" tmp
+    tmp="$(mktemp)" || return 1
+    awk -v sec="$section" -v key="$key" -v val="$value" '
+        function flush() { if (insec && !done) { print key "=" val; done = 1 } }
+        /^\[.*\]$/ { flush(); insec = ($0 == "[" sec "]"); if (insec) found = 1 }
+        insec && index($0, key "=") == 1 { if (!done) { print key "=" val; done = 1 } next }
+        { print }
+        END { flush(); if (!found) { print ""; print "[" sec "]"; print key "=" val } }
+    ' "$file" > "$tmp" && cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+set_plasma_language() {
+    compute_plasma_language || return 0
+    install -d "$TARGETDIR/etc/skel/.config"
+    write_plasma_localerc "$TARGETDIR/etc/skel/.config/plasma-localerc"
+    chmod 0644 "$TARGETDIR/etc/skel/.config/plasma-localerc"
+}
+
+# Aplica el idioma directamente al home del usuario final. Necesario cuando se
+# conserva un /home existente: ahí useradd no copia skel y el usuario quedaría
+# con el idioma antiguo (o en inglés). Si ya hay un plasma-localerc se actualizan
+# solo las claves de idioma, respetando el resto de su configuración.
+apply_plasma_language_to_user() {
+    local user="$1" home conf
+    [ -n "$user" ] || return 0
+    compute_plasma_language || return 0
+    home="$(chroot "$TARGETDIR" getent passwd "$user" | cut -d: -f6)"
+    [ -n "$home" ] || return 0
+    conf="$TARGETDIR$home/.config/plasma-localerc"
+
+    if [ -f "$conf" ]; then
+        ini_set_key "$conf" Formats LANG "$PLASMA_LOCALE"
+        ini_set_key "$conf" Translations LANGUAGE "$PLASMA_LANGUAGE"
+    else
+        install -d "$TARGETDIR$home/.config"
+        write_plasma_localerc "$conf"
+        chmod 0644 "$conf"
+    fi
+    # Propiedad al usuario (rutas relativas al chroot); no tocar el resto del home
+    chroot "$TARGETDIR" chown "$user:" "$home/.config" "$home/.config/plasma-localerc" 2>/dev/null || :
+}
+
 # Pone KEYMAP=$2 en el fichero $1 (sustituye la línea existente o la añade al final)
 set_console_keymap() {
     if grep -Eq '^[[:space:]]*KEYMAP[[:space:]]*=' "$1"; then
@@ -501,6 +579,9 @@ set_useraccount() {
         echo "$USERLOGIN:$(get_option USERPASSWORD)" | \
             chroot "$TARGETDIR" chpasswd -c SHA512 \
             || die "Error setting password for $USERLOGIN"
+
+        # Idioma de Plasma para el usuario final (cubre también un /home existente)
+        apply_plasma_language_to_user "$USERLOGIN"
 
         # Sudoers
         if [ -d "$TARGETDIR/etc/sudoers.d" ]; then
@@ -1020,6 +1101,7 @@ fi
 
 set_keymap
 set_locale
+set_plasma_language
 set_timezone
 set_hostname
 

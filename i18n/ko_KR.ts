@@ -280,6 +280,42 @@ Deseas continuar?</source>
         <source>Swap: espacio de intercambio usado cuando falta memoria RAM.</source>
         <translation>Swap: RAM이 부족할 때 사용하는 스왑 공간입니다.</translation>
     </message>
+    <message>
+        <source>Instalación rápida</source>
+        <translation>빠른 설치</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>수동</translation>
+    </message>
+    <message>
+        <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
+        <translation>디스크를 선택하면 CuerdOS가 파티션(EFI 및 루트)을 자동으로 만듭니다. 원하면 LUKS로 시스템을 암호화할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Disco donde instalar:</source>
+        <translation>설치할 디스크:</translation>
+    </message>
+    <message>
+        <source>(en uso)</source>
+        <translation>(사용 중)</translation>
+    </message>
+    <message>
+        <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
+        <translation>경고: {disk}의 모든 내용이 삭제됩니다. 설치를 시작하기 전까지는 아무것도 변경되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>No se ha detectado ningún disco libre donde instalar.</source>
+        <translation>설치할 수 있는 빈 디스크를 찾지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Resto del disco</source>
+        <translation>디스크 나머지</translation>
+    </message>
+    <message>
+        <source>Tamaño</source>
+        <translation>크기</translation>
+    </message>
 </context>
 <context>
     <name>InstallWin</name>
@@ -406,6 +442,10 @@ Deseas continuar?</source>
         <location filename="../ui/install_win.py" line="289"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>CuerdOS 설치 위치</translation>
+    </message>
+    <message>
+        <source>Se BORRARÁ TODO el contenido del disco {disk} y se creará el particionado automático:</source>
+        <translation>디스크 {disk}의 모든 내용이 삭제되고 자동 파티션이 생성됩니다:</translation>
     </message>
 </context>
 <context>
@@ -990,6 +1030,13 @@ Instalador en modo online.</source>
 Instalador en modo offline.</source>
         <translation>인터넷 연결이 감지되지 않았습니다.
 설치 관리자가 오프라인 모드입니다.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerConfigCollector</name>
+    <message>
+        <source>Selecciona el disco donde instalar.</source>
+        <translation>설치할 디스크를 선택하세요.</translation>
     </message>
 </context>
 </TS>
