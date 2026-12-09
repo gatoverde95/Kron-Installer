@@ -18,8 +18,8 @@ _ZONEINFO = "/usr/share/zoneinfo"
 _ASSET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "worldmap.json.gz")
 _COORD = re.compile(r"([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$")
 
-_LAND, _HOVER, _PICK = QColor("#3b4a41"), QColor("#4f7a5f"), QColor("#6fa67a")
-_EDGE, _DOT, _TEXT = QColor("#2a312d"), QColor("#dff5e4"), QColor("#9fb7a7")
+_LAND, _HOVER, _PICK = QColor("#7d9a88"), QColor("#a5d9b4"), QColor("#d4f7dc")
+_EDGE, _DOT, _TEXT = QColor("#161c19"), QColor("#ffffff"), QColor("#d3e4da")
 
 
 def _tab_rows(name):

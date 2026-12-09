@@ -104,6 +104,13 @@ def global_stylesheet(assets_dir=None):
         padding: 10px 14px;
     }
 
+    QLabel#welcomeTitle {
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 300;
+        background-color: transparent;
+    }
+
     QLabel#netCardLabel {
         color: #ffffff;
         font-size: 14px;
@@ -111,52 +118,79 @@ def global_stylesheet(assets_dir=None):
     }
 
     /* ============================
-       SIDEBAR STEPPER
+       BOTON ACERCA DE (pie)
        ============================ */
-    QWidget#sidebar {
-        background-color: #181d1a;
-        border-right: 1px solid #2a312d;
+    QPushButton#aboutIconButton {
+        background-color: transparent;
+        border: none;
+        border-radius: 18px;
+        padding: 0px;
     }
 
-    QLabel#stepLabel {
-        color: #7f9688;
-        font-size: 13px;
-        font-weight: 400;
+    QPushButton#aboutIconButton:hover {
+        background-color: #2a312d;
+    }
+
+    /* ============================
+       PANTALLAS FINALES
+       ============================ */
+    QLabel#hintLabel {
+        font-size: 12px;
+        color: #9fb7a7;
+    }
+
+    QWidget#transparentBox {
         background-color: transparent;
     }
 
-    QLabel#stepLabelActive {
-        color: #e6f1ea;
+    QFrame#infoTile {
+        background-color: #252b28;
+        border: 1px solid #3a4a42;
+        border-radius: 10px;
+    }
+
+    QLabel#tileIcon {
+        background-color: #1f2a24;
+        border: 1px solid #3f6b50;
+        border-radius: 20px;
+    }
+
+    QLabel#tileTitle {
         font-size: 13px;
         font-weight: 600;
-        background-color: transparent;
+        color: #dff5e4;
     }
 
-    QLabel#stepLabelDone {
-        color: #6fa67a;
-        font-size: 13px;
-        font-weight: 500;
-        background-color: transparent;
-    }
-
-    QLabel#sidebarLogo {
-        background-color: transparent;
-    }
-
-    QPushButton#sidebarAboutButton {
-        background-color: transparent;
-        border: 1px solid #3a4a42;
-        border-radius: 6px;
-        color: #7f9688;
-        font-size: 11px;
-        padding: 5px 8px;
-        margin: 0px 16px 4px 16px;
-    }
-
-    QPushButton#sidebarAboutButton:hover {
-        background-color: #2a312d;
+    QLabel#tileText {
+        font-size: 12px;
         color: #9fb7a7;
-        border: 1px solid #4a5a50;
+    }
+
+    QLabel#errorTitle {
+        font-size: 17px;
+        font-weight: 600;
+        color: #ffd0d0;
+    }
+
+    QLabel#panelHeader {
+        font-size: 13px;
+        font-weight: 600;
+        color: #dff5e4;
+    }
+
+    QLabel#panelPath {
+        font-size: 11px;
+        color: #7f9688;
+    }
+
+    QPlainTextEdit#errorLog {
+        background-color: #0d0f0e;
+        color: #8cc997;
+        border: 1px solid #3a4a42;
+        border-radius: 8px;
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 12px;
+        padding: 8px;
     }
 
     /* ============================
@@ -494,6 +528,34 @@ def global_stylesheet(assets_dir=None):
     }
 
     /* ============================
+       SPIN BOX (editor de particiones)
+       ============================ */
+    QSpinBox {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: #e6f1ea;
+        selection-background-color: #3e5f4a;
+        font-size: 14px;
+        min-height: 20px;
+    }
+
+    QSpinBox:hover {
+        border: 1px solid #4a5a50;
+    }
+
+    QSpinBox:focus {
+        border: 1px solid #6fa67a;
+    }
+
+    QSpinBox:disabled {
+        background-color: #1f2421;
+        color: #4a5a50;
+        border: 1px solid #2a312d;
+    }
+
+    /* ============================
        CHECKBOX
        ============================ */
     QCheckBox {
@@ -606,6 +668,23 @@ def global_stylesheet(assets_dir=None):
 
     QTableWidget::item:alternate {
         background-color: #252b28;
+    }
+
+    QTableWidget::indicator {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid #6fa67a;
+        background-color: #2a312d;
+    }
+
+    QTableWidget::indicator:checked {
+        background-color: #6fa67a;
+    }
+
+    QTableWidget::indicator:disabled {
+        border: 1px solid #3a4a42;
+        background-color: #1f2421;
     }
 
     QHeaderView::section {
@@ -738,10 +817,6 @@ def global_stylesheet(assets_dir=None):
     QWidget#footerBar {
         background-color: #181d1a;
         border-top: 1px solid #2a312d;
-    }
-
-    QWidget#footerCenterWrap {
-        background-color: transparent;
     }
 
     QLabel#stepCounter {

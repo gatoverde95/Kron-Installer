@@ -1,4 +1,3 @@
-import os
 import re
 import unicodedata
 
@@ -7,15 +6,12 @@ from PySide6.QtWidgets import (
     QPushButton, QSizePolicy, QFormLayout, QCheckBox
 )
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QIcon
 
+from ui import icons
 from ui.title_widget import make_page_title
 
 
 # Rutas a los iconos de ojo (crearlos en ui/assets/)
-_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-_ICON_EYE_OFF = os.path.join(_ASSETS, "eye-off.svg")   # contrasena oculta
-_ICON_EYE_ON = os.path.join(_ASSETS, "eye-on.svg")     # contrasena visible
 
 
 class UsersPage(QWidget):
@@ -259,9 +255,7 @@ class UsersPage(QWidget):
 
     @staticmethod
     def _set_eye_icon(button, visible):
-        path = _ICON_EYE_ON if visible else _ICON_EYE_OFF
-        if os.path.isfile(path):
-            button.setIcon(QIcon(path))
+        button.setIcon(icons.icon("eye-on" if visible else "eye-off"))
 
     def _toggle_user_pass_visibility(self, checked):
         self.user_pass.setEchoMode(QLineEdit.Normal if checked else QLineEdit.Password)

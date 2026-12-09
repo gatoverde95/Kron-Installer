@@ -17,7 +17,8 @@ It allows you to configure partitions, user, system language, keyboard layout, a
   - Home (`/home`) → Supports `ext4/3/2`, `btrfs`, `xfs`.
   - Swap → Automatic detection and selection.
   - EFI → Supports FAT/VFAT (required for UEFI).
-  - Button to open **KDE Partition Manager** for manual setup.
+  - **Manual mode, ubiquity-style editor**: device table with `+` / `−` / Change, new partition table (GPT/MBR), Revert and boot loader device. Changes are staged in memory and only written at install time (`install/apply_layout.py`, via sgdisk/sfdisk).
+  - Tools: automatic partitioning (staged), **cfdisk** (in a terminal) and **KDE Partition Manager** (these write immediately; the disks are re-read when they close).
 - **System Configuration**:
   - Hostname configuration.
   - User account and password creation.
@@ -42,7 +43,7 @@ It allows you to configure partitions, user, system language, keyboard layout, a
 - Qt6 Core and Widgets libraries
 - System tools (Void Linux base):
   - `tar`, `chroot`, `mkfs`, `limine`, `xbps-reconfigure`
-  - `gptfdisk` (provides sgdisk, required for automatic partition)
+  - `gptfdisk` (sgdisk) and `util-linux` (sfdisk, cfdisk) for partitioning
   - `partitionmanager` (KDE Partition Manager) for manual disk setup.
   - `pkexec` (for policykit/root privileges)
   - `cryptsetup` (only needed for optional disk encryption; must be present in the live ISO)

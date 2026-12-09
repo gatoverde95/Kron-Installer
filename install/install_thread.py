@@ -1,5 +1,7 @@
 from PySide6.QtCore import QThread, Signal
+import json
 import subprocess
+import sys
 import os
 import time
 
@@ -54,11 +56,25 @@ class InstallWorker(QThread):
         'exec bash "$2"'
     )
 
+    # Modo manual con cambios de tabla: $1 python · $2 apply_layout.py ·
+    # $3 plan JSON · $4 backend_install.sh. Una sola autenticación; si falla el
+    # particionado no se instala nada.
+    _LAYOUT_CHAIN = (
+        'set -eo pipefail; '
+        'echo "Aplicando particionado..."; '
+        '"$1" "$2" "$3" 2>&1 | tee -a /tmp/installation.log; '
+        'exec bash "$4"'
+    )
+
+    # Claves de config_data que no van al .conf del backend
+    _NON_CONF_KEYS = ("PARTITIONS", "AUTOPART_DISK", "LAYOUT", "CHANGES")
+
     def __init__(self, config_data, demo=False):
         super().__init__()
         self.config_data = config_data
         self.demo = demo
         self.conf_file = "/tmp/.kron-installer.conf"
+        self.layout_file = "/tmp/.kron-layout.json"
 
         # Calcular ruta al backend
         self.backend_script = os.path.abspath(os.path.join(
@@ -146,6 +162,9 @@ class InstallWorker(QThread):
         if self.config_data.get("AUTOPART_DISK"):
             self.log_update.emit(
                 f"[DEMO] Particionado automático simulado en {self.config_data['AUTOPART_DISK']}")
+        if self.config_data.get("LAYOUT"):
+            for ch in self.config_data.get("CHANGES", []):
+                self.log_update.emit(f"[DEMO] Particionado simulado: {ch}")
 
         steps = [
             ("INIT", 0.4, None),
@@ -194,7 +213,7 @@ class InstallWorker(QThread):
             with os.fdopen(fd, "w") as f:
                 # Escribir opciones simples
                 for key, value in self.config_data.items():
-                    if key not in ("PARTITIONS", "AUTOPART_DISK"):  # PARTITIONS se trata especial
+                    if key not in self._NON_CONF_KEYS:  # PARTITIONS se trata especial
                         f.write(f"{key} {value}\n")
 
                 # Escribir particiones con el formato exacto del backend:
@@ -209,6 +228,19 @@ class InstallWorker(QThread):
         except Exception as e:
             error_msg = self.tr("Error al escribir la configuración: {e}").format(e = e)
             self.finished_error.emit(error_msg)
+            return False
+
+    def write_layout_file(self, plan):
+        """Plan de particionado para apply_layout.py (0600; lo borra el propio script)."""
+        try:
+            fd = os.open(self.layout_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "w") as f:
+                json.dump(plan, f)
+            return True
+        except Exception as e:
+            self.finished_error.emit(
+                self.tr("Error al escribir el plan de particionado: {e}").format(e=e))
             return False
 
     def run(self):
@@ -230,6 +262,14 @@ class InstallWorker(QThread):
             part_script = os.path.join(os.path.dirname(self.backend_script), "auto_partition.sh")
             cmd = ["pkexec", "bash", "-c", self._QUICK_CHAIN,
                    "kron", part_script, self.backend_script, auto_disk]
+        elif self.config_data.get("LAYOUT"):
+            # Modo manual: crear/borrar/retipar particiones según el editor.
+            if not self.write_layout_file(self.config_data["LAYOUT"]):
+                return
+            apply_script = os.path.join(os.path.dirname(self.backend_script), "apply_layout.py")
+            cmd = ["pkexec", "bash", "-c", self._LAYOUT_CHAIN,
+                   "kron", sys.executable, apply_script, self.layout_file,
+                   self.backend_script]
 
         try:
             # Popen permite leer stdout línea por línea en tiempo real

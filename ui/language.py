@@ -8,6 +8,39 @@ from ui.title_widget import make_page_title
 from ui.worldmap import WorldMap, load_zone_tab
 
 
+# Idioma principal por país (ISO-3166 -> ISO-639), para cuando la ISO no trae
+# ningún locale propio de ese país (p. ej. HN -> es, aunque solo exista es_ES).
+_COUNTRY_LANG = {
+    **dict.fromkeys("ES MX AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI DO CU PR GQ".split(), "es"),
+    **dict.fromkeys("US GB IE AU NZ CA ZA IN SG PH JM TT".split(), "en"),
+    **dict.fromkeys("DE AT LI LU CH".split(), "de"),
+    **dict.fromkeys("FR BE MC SN CI CM CD MG HT".split(), "fr"),
+    "PT": "pt", "BR": "pt", "AO": "pt", "MZ": "pt", "IT": "it", "SM": "it", "VA": "it",
+    "JP": "ja", "KR": "ko", "KP": "ko", "RU": "ru", "BY": "ru", "KZ": "ru", "PL": "pl",
+    "TR": "tr", "CY": "tr", "NL": "nl", "SE": "sv", "NO": "nb", "DK": "da", "FI": "fi",
+    "IS": "is", "CZ": "cs", "SK": "sk", "HU": "hu", "RO": "ro", "BG": "bg", "GR": "el",
+    "UA": "uk", "HR": "hr", "RS": "sr", "SI": "sl", "LT": "lt", "LV": "lv", "EE": "et",
+    "CN": "zh", "TW": "zh", "HK": "zh", "TH": "th", "VN": "vi", "ID": "id", "MY": "ms",
+    "IL": "he", "SA": "ar", "EG": "ar", "AE": "ar", "MA": "ar", "DZ": "ar", "TN": "ar",
+    "IR": "fa", "PK": "ur", "BD": "bn",
+}
+
+# Distribución de teclado (kbd) por país cuando el ISO en minúscula no coincide.
+_LATAM = "MX AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI DO CU PR".split()
+_COUNTRY_KEYMAP = {
+    **{c: ["la-latin1", "latam"] for c in _LATAM},
+    "GB": ["uk"], "IE": ["uk"], "JP": ["jp106", "jp"], "KR": ["kr106", "kr", "ko"],
+    "BR": ["br-abnt2", "br-abnt"], "PT": ["pt-latin1", "pt"], "SE": ["sv-latin1"],
+    "AT": ["de-latin1-nodeadkeys", "de-latin1", "de"], "DE": ["de-latin1-nodeadkeys", "de-latin1", "de"],
+    "CH": ["sg-latin1", "de_CH-latin1", "fr_CH-latin1"], "BE": ["be-latin1", "be2-latin1"],
+    "CA": ["cf", "us"], "UA": ["ua-utf", "ua"], "CZ": ["cz-qwertz", "cz"], "SK": ["sk-qwertz"],
+    "DK": ["dk-latin1", "dk"], "NO": ["no-latin1", "no"], "FI": ["fi"], "RU": ["ru"],
+    "TR": ["trq", "tr_q-latin5", "tr"], "CN": ["us"], "TW": ["us"], "HK": ["us"],
+    "AU": ["us"], "NZ": ["us"], "IN": ["us"], "ZA": ["us"], "US": ["us"], "PL": ["pl2", "pl"],
+    "IT": ["it"], "FR": ["fr-latin9", "fr"], "ES": ["es"], "GR": ["gr"], "HU": ["hu"],
+}
+
+
 def locale_display_name(locale):
     # Devuelve un nombre legible sin perder el locale real como dato.
     if locale.upper() in {"ES_ES.UTF-8", "ES_ES.UTF8"}:
@@ -123,6 +156,9 @@ class LanguagePage(QWidget):
             self.world_map.hide()
             return
         self.world_map.picked.connect(self._on_map_picked)
+        # Cambio manual de región/ciudad en los combos: mismo comportamiento.
+        self.region_combo.activated.connect(lambda _i: self._apply_country_defaults(self._current_iso()))
+        self.ciudad_combo.activated.connect(lambda _i: self._apply_country_defaults(self._current_iso()))
         self.region_combo.currentIndexChanged.connect(self._sync_map)
         self.ciudad_combo.currentIndexChanged.connect(self._sync_map)
         self._sync_map()
@@ -135,6 +171,66 @@ class LanguagePage(QWidget):
         region, city = best[0], best[1]
         self.region_combo.setCurrentIndex(max(0, self.region_combo.findData(region)))
         self.ciudad_combo.setCurrentIndex(max(0, self.ciudad_combo.findText(city)))
+        self._apply_country_defaults(iso)
+
+    def _current_iso(self):
+        info = self._pos.get(f"{self.region_combo.currentData()}/{self.ciudad_combo.currentText()}")
+        return info[0] if info else ""
+
+    def _apply_country_defaults(self, iso):
+        """Al elegir un país, selecciona su idioma y el teclado más cercano
+        entre los disponibles; si no hay uno propio, usa el del idioma o,
+        en último caso, deja el valor actual."""
+        if not iso:
+            return
+        loc = self._pick_locale(iso)
+        if loc is not None:
+            self.idioma_combo.setCurrentIndex(loc)
+        key = self._pick_keymap(iso)
+        if key is not None:
+            self.teclado_combo.setCurrentIndex(key)
+
+    def _pick_locale(self, iso):
+        items = [(i, self.idioma_combo.itemData(i)) for i in range(self.idioma_combo.count())]
+
+        def parts(l):
+            base = l.split(".", 1)[0].split("@", 1)[0]
+            lang, _, reg = base.partition("_")
+            return lang, reg
+
+        lang = _COUNTRY_LANG.get(iso)
+        # 1) locale del propio país, preferiendo el idioma principal
+        own = [(i, l) for i, l in items if parts(l)[1] == iso]
+        if own:
+            own.sort(key=lambda t: (parts(t[1])[0] != lang, t[1]))
+            return own[0][0]
+        # 2) idioma principal del país (preferir el locale canónico, p. ej. es_ES)
+        if lang:
+            same = [(i, l) for i, l in items if parts(l)[0] == lang]
+            if same:
+                same.sort(key=lambda t: (parts(t[1])[1] != lang.upper(), t[1]))
+                return same[0][0]
+        # 3) inglés como último recurso disponible
+        for i, l in items:
+            if l.startswith("en_US"):
+                return i
+        return None
+
+    def _pick_keymap(self, iso):
+        ids = {self.teclado_combo.itemData(i): i for i in range(self.teclado_combo.count())}
+        for k in _COUNTRY_KEYMAP.get(iso, []):
+            if k in ids:
+                return ids[k]
+        if iso.lower() in ids:
+            return ids[iso.lower()]
+        lang = _COUNTRY_LANG.get(iso)
+        if lang and lang in ids:
+            return ids[lang]
+        # prefijo (p. ej. "de-latin1" para DE, "fr_CH-latin1" para CH)
+        for k, i in sorted(ids.items()):
+            if k.lower().startswith(iso.lower()) and len(iso) >= 2:
+                return i
+        return None
 
     def _sync_map(self, *_):
         city = self.ciudad_combo.currentText()

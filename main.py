@@ -24,6 +24,12 @@ def parse_args():
         help="ejecuta en modo demo: simula la instalación completa sin "
              "realizar ningún cambio real en el sistema",
     )
+    parser.add_argument(
+        "--no-intro",
+        dest="intro",
+        action="store_false",
+        help="omite la animacion de entrada",
+    )
     return parser.parse_args()
 
 
@@ -43,7 +49,7 @@ def main():
     app.setStyle("Fusion")
     app.setStyleSheet(global_stylesheet(assets_dir=_ASSETS_DIR))
 
-    win = InstallWin(images_dir=_IMAGES_DIR, demo=args.demo)
+    win = InstallWin(images_dir=_IMAGES_DIR, demo=args.demo, intro=args.intro)
     win.show()
     sys.exit(app.exec())
 

@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QHBoxLayout, QPlainTextEdit,
     QProgressBar, QPushButton, QFrame, QSizePolicy,
-    QStackedWidget, QTextEdit
+    QStackedWidget, QTextEdit, QGraphicsOpacityEffect
 )
 from PySide6.QtCore import Qt, Signal, QTimer, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QPixmap
@@ -113,6 +113,65 @@ class _SlideWidget(QFrame):
         self._lbl_body.setText(body)
 
 
+class _SlideStack(QStackedWidget):
+    DURATION = 360
+    SHIFT = 28
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._ghost = QLabel(self)
+        self._ghost.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self._ghost_fx = QGraphicsOpacityEffect(self._ghost)
+        self._ghost.setGraphicsEffect(self._ghost_fx)
+        self._ghost.hide()
+        self._incoming = None
+        self._incoming_fx = None
+        self._direction = 1
+
+        self._anim = QVariantAnimation(self)
+        self._anim.setStartValue(0.0)
+        self._anim.setEndValue(1.0)
+        self._anim.setDuration(self.DURATION)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._step)
+        self._anim.finished.connect(self._finish)
+
+    def slide_to(self, index, direction=1):
+        if index == self.currentIndex():
+            return
+        self._anim.stop()
+        self._finish()
+        if not self.isVisible():
+            self.setCurrentIndex(index)
+            return
+        self._direction = direction
+        self._ghost.setPixmap(self.grab())
+        self._ghost.setGeometry(self.rect())
+        self.setCurrentIndex(index)
+        self._incoming = self.currentWidget()
+        self._incoming_fx = QGraphicsOpacityEffect(self._incoming)
+        self._incoming_fx.setOpacity(0.0)
+        self._incoming.setGraphicsEffect(self._incoming_fx)
+        self._ghost_fx.setOpacity(1.0)
+        self._ghost.show()
+        self._ghost.raise_()
+        self._anim.start()
+
+    def _step(self, t):
+        t = float(t)
+        self._ghost_fx.setOpacity(1.0 - min(t / 0.6, 1.0))
+        self._ghost.move(int(-self._direction * self.SHIFT * t), 0)
+        if self._incoming_fx is not None:
+            self._incoming_fx.setOpacity(min(max((t - 0.35) / 0.65, 0.0), 1.0))
+
+    def _finish(self):
+        self._ghost.hide()
+        if self._incoming is not None:
+            self._incoming.setGraphicsEffect(None)
+        self._incoming = None
+        self._incoming_fx = None
+
+
 class InstallationPage(QWidget):
     finished_success = Signal()
     finished_error = Signal(str)
@@ -120,14 +179,13 @@ class InstallationPage(QWidget):
 
     # Imagenes de cada slide, en el mismo orden que _slide_texts().
     SLIDE_IMAGES = [
-        "yelena-soft-image.webp",
-        "suri-image.webp",
-        "yur-vera-image.webp",
-        "sun-hee-image.webp",
-        "alex-image.webp",
-        "monika-image.webp",
-        "becky-image.webp",
-        "general.webp",
+        "software.webp",
+        "production.webp",
+        "games.webp",
+        "office.webp",
+        "science.webp",
+        "development.webp",
+        "multimedia.webp",
     ]
 
     def _slide_texts(self):
@@ -184,14 +242,6 @@ class InstallationPage(QWidget):
                 self.tr(
                     "Un sistema que puede convertirse en un centro "
                     "multimedia para tus películas, series, música y fotos."
-                ),
-            ),
-            (
-                self.tr("CuerdOS para TODOS"),
-                self.tr(
-                    "Un sistema 100% libre y de código abierto, fácil para "
-                    "principiantes y para quienes recién llegan al mundo de "
-                    "GNU/Linux."
                 ),
             ),
         ]
@@ -273,7 +323,7 @@ class InstallationPage(QWidget):
         sp_layout.setContentsMargins(0, 0, 0, 0)
         sp_layout.setSpacing(0)
 
-        self.slide_stack = QStackedWidget()
+        self.slide_stack = _SlideStack()
         self._slide_widgets = []
         for (title, body), image in zip(self._slide_texts(), self.SLIDE_IMAGES):
             widget = _SlideWidget(title, body, image=image)
@@ -353,14 +403,14 @@ class InstallationPage(QWidget):
         else:
             self._current_slide = (self._current_slide + 1) % self._slide_count
 
-        self.slide_stack.setCurrentIndex(self._current_slide)
+        self.slide_stack.slide_to(self._current_slide, 1)
         self._update_dots()
         if self._installing:
             self._slide_timer.start()
 
     def _prev_slide(self):
         self._current_slide = (self._current_slide - 1) % self._slide_count
-        self.slide_stack.setCurrentIndex(self._current_slide)
+        self.slide_stack.slide_to(self._current_slide, -1)
         self._update_dots()
         if self._installing:
             self._slide_timer.start()
